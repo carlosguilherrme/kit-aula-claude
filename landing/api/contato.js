@@ -20,13 +20,37 @@ const limpa = (v, max) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ")
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const emailValido = (e) => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(e);
 
+// Manda um e-mail. Devolve { ok } e, quando o Resend recusa, o motivo já traduzido.
 async function envia(chave, corpo) {
   const r = await fetch(RESEND, {
     method: "POST",
     headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  return r.ok;
+  if (r.ok) return { ok: true };
+
+  let recusa = {};
+  try { recusa = await r.json(); } catch {}
+  const tipo = String(recusa.name ?? "");
+  const texto = String(recusa.message ?? "");
+  // Aparece em Vercel › Logs. Ajuda a descobrir o motivo sem adivinhar.
+  console.error("Resend recusou o envio:", r.status, tipo, texto);
+  return { ok: false, motivo: explica(r.status, tipo, texto) };
+}
+
+function explica(status, tipo, texto) {
+  const t = texto.toLowerCase();
+  if (t.includes("testing emails") || t.includes("own email")) {
+    return "Sem domínio cadastrado, o Resend só entrega para o e-mail da sua conta. Troque EMAIL_AVISO na Vercel por esse e-mail e faça o Redeploy.";
+  }
+  if (t.includes("domain") && (t.includes("not verified") || t.includes("not authorized") || t.includes("verify"))) {
+    return "O domínio do remetente não está liberado nesta chave do Resend. Confira EMAIL_REMETENTE ou crie uma chave com acesso total de envio.";
+  }
+  if (status === 401 || tipo.includes("api_key")) {
+    return "A chave do Resend não foi aceita. Crie outra no Resend, troque RESEND_API_KEY na Vercel e faça o Redeploy.";
+  }
+  if (status === 429) return "Muitos envios seguidos. Espere um minuto e tente de novo.";
+  return `O Resend recusou o envio (código ${status}). O motivo está em Vercel › Logs.`;
 }
 
 module.exports = async function handler(req, res) {
@@ -70,7 +94,7 @@ module.exports = async function handler(req, res) {
         `<p><b>Mensagem:</b><br>${esc(mensagem).replace(/\n/g, "<br>") || "sem mensagem"}</p>` +
         `<p style="color:#667">Responda este e-mail para falar direto com a pessoa.</p>`,
     });
-    if (!avisou) return res.status(502).json({ ok: false, erro: "O e-mail não saiu. Confira a chave do Resend na Vercel." });
+    if (!avisou.ok) return res.status(502).json({ ok: false, erro: avisou.motivo });
 
     // Sem domínio cadastrado no Resend, este segundo e-mail só chega para o seu próprio endereço.
     const boasVindas = await envia(chave, {
@@ -85,7 +109,7 @@ module.exports = async function handler(req, res) {
         `<p>${esc(empresa)}</p>`,
     });
 
-    return res.status(200).json({ ok: true, boasVindas });
+    return res.status(200).json({ ok: true, boasVindas: boasVindas.ok });
   } catch {
     return res.status(502).json({ ok: false, erro: "Não deu para enviar agora. Tente de novo em instantes." });
   }

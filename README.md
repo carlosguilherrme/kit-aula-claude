@@ -46,9 +46,13 @@ Na Vercel: **Add New › Project › escolha o repositório › Deploy**. Em uns
 O formulário já vem pronto. Falta só dizer à Vercel qual é a sua chave do Resend e o seu e-mail.
 
 1. No Resend: **API Keys › Create API Key**. Copie a chave.
-2. Na Vercel, no projeto do site: **Settings › Environment Variables**. Crie duas:
-   - `RESEND_API_KEY` com a chave que você copiou
-   - `EMAIL_AVISO` com o seu e-mail (o mesmo da conta do Resend)
+2. Na Vercel, abra o projeto do site, clique na aba **Settings** (no topo) e, no menu da esquerda, em **Environment Variables**. Em cada uma, preencha **Key** e **Value** e clique em **Save**:
+   - Key `RESEND_API_KEY`, Value a chave que você copiou
+   - Key `EMAIL_AVISO`, Value o e-mail da sua conta do Resend
+
+   Não achou a tela? O endereço é `vercel.com/[sua-conta]/[seu-projeto]/settings/environment-variables`.
+
+   Qual é o e-mail da conta do Resend? No Resend, clique no seu nome, no canto de baixo à esquerda. É o e-mail que aparece ali. Tem que ser exatamente esse.
 3. Ainda na Vercel: **Deployments › três pontinhos do último › Redeploy**.
 4. Abra o site, preencha o formulário com o seu próprio e-mail e confira a caixa de entrada. Chegam dois e-mails: o aviso e as boas-vindas.
 
@@ -63,7 +67,9 @@ Variável opcional: `NOME_EMPRESA`, que aparece no assunto e na assinatura dos e
 | O que aparece | O que fazer |
 |---|---|
 | "Falta configurar RESEND_API_KEY e EMAIL_AVISO" | Crie as duas variáveis na Vercel e faça o Redeploy |
-| "O e-mail não saiu. Confira a chave do Resend" | A chave foi colada errada ou apagada. Crie outra e troque na Vercel |
+| "Sem domínio cadastrado, o Resend só entrega para o e-mail da sua conta" | O `EMAIL_AVISO` está com um e-mail diferente do da conta do Resend. Troque na Vercel e faça o Redeploy. É o erro mais comum |
+| "A chave do Resend não foi aceita" | A chave foi colada errada ou apagada. Crie outra e troque na Vercel |
+| "O Resend recusou o envio (código ...)" | Na Vercel, abra **Logs** do projeto: a linha "Resend recusou o envio" diz o motivo. Cole no Claude Code |
 | O aviso chega, as boas-vindas não | Você testou com um e-mail diferente do da sua conta do Resend. Sem domínio cadastrado é assim |
 | "O envio funciona depois de publicar" | Você abriu a página direto do computador. O envio só roda no link da Vercel |
 
