@@ -5,7 +5,6 @@ Modelos prontos da aula ao vivo da EVOLV (14/12). Servem para quem ficou para tr
 | Pasta | O que tem | Quando usar |
 |---|---|---|
 | `landing/` | Landing page pronta, já com o formulário que manda e-mail | Sua página travou ou ficou pela metade |
-| `reel/` | Os pedidos do bloco de vídeo, na ordem | Seu Reel travou ou você quer refazer depois |
 
 Você precisa do que já preparou para a aula: Claude Code aberto na pasta `aula-claude` e as contas no GitHub, na Vercel e no Resend.
 
@@ -74,12 +73,6 @@ Variável opcional: `NOME_EMPRESA`, que aparece no assunto e na assinatura dos e
 | "O envio funciona depois de publicar" | Você abriu a página direto do computador. O envio só roda no link da Vercel |
 
 Ou cole o erro no Claude Code e peça: `me ajuda a resolver isso`.
-
----
-
-## Reel
-
-Os pedidos do bloco de vídeo estão em [`reel/PEDIDOS.md`](reel/PEDIDOS.md), na ordem em que a gente fez na aula.
 
 ---
 
